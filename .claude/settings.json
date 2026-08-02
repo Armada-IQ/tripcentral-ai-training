@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(slides/**)",
+      "Edit(slides/**)",
+      "Write(slides/**)"
+    ]
+  }
+}
