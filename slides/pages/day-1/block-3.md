@@ -139,7 +139,7 @@ ___
 layout: center
 ---
 
-# Compounding Loops - Hands-on Demo [~15 mins]
+# Compounding Loops - Hands-on Demo
 
 ---
 
@@ -162,7 +162,7 @@ ___
 layout: center
 ---
 
-# Challenge 3: Make ETL Anything Understand Documents [~30 mins]
+# Challenge 3: Make ETL Anything Understand Documents
 
 ---
 

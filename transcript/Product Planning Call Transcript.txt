@@ -1,5 +1,5 @@
 Product Planning Call Transcript
-Date: October 14, 2025 Attendees: Bao Dinh (Product Manager), Rick Chakra (Senior Engineer) Duration: 32 minutes
+Date: August 3, 2026 Attendees: Bao Dinh (Product Manager), Rick Chakra (Senior Engineer) Duration: 32 minutes
  
 Bao: Hey Rick, thanks for jumping on this call. I know you're swamped with the current sprint, but I wanted to go over some priorities for the next quarter. Got your coffee?
 Rick: Yeah, yeah, I'm good. Just finished standup. So what's on your mind? I saw your Slack message about "urgent feature discussions" - that's never a good sign on a Friday. laughs
@@ -12,7 +12,7 @@ Rick: Hmm. Can you give me a specific example?
 Bao: Sure. So last Tuesday, I was demoing to the folks at TechCorp - you know, that financial services company. They were running some complex financial documents through our system, trying to extract insights. And the Haiku responses were accurate, don't get me wrong, but they were kind of... surface level? The CTO actually said to me, "This is good, but we need something with more horsepower under the hood."
 Rick: Okay, interesting. What did they expect to see?
 Bao: They wanted deeper reasoning, more nuanced understanding of the documents, better connecting of information across multiple sources. Like, Haiku was giving them the facts, but Sonnet would give them the insights. You know what I mean?
-Rick: Yeah, I think so. So you're thinking we need to add support for Claude Sonnet 4-5?
+Rick: Yeah, I think so. So you're thinking we need to add support for Claude Sonnet 5?
 Bao: Exactly! Yes. That's exactly what I'm thinking. And honestly, Rick, I think this needs to be our top priority. Like, number one on the list.
 Rick: pause Okay, let me think about this. Adding Sonnet support isn't trivial, but it's not impossible either. We'd basically need to add a model selection option in the UI, update our API calls to handle different models, and probably add some configuration for different token limits and pricing.
 Bao: Right, right. How long are we talking?
@@ -135,7 +135,7 @@ Bao: Good point. Okay, so authentication in early January, and then PDF processo
 Rick: Yep, that works.
 Bao: Awesome. So just to recap, because I want to make sure I have this right:
 Rick: Go for it.
-Bao: Priority 1 is Claude Sonnet 4-5 support. That's next sprint, late November. This includes the model selection UI, API integration, cost estimation, all that good stuff.
+Bao: Priority 1 is Claude Sonnet 5 support. That's next sprint, late November. This includes the model selection UI, API integration, cost estimation, all that good stuff.
 Rick: Yep, that's the big one.
 Bao: Priority 2 is dark mode. We're targeting early December, should take about a week.
 Rick: Correct.
@@ -185,7 +185,7 @@ Bao: Oh wait, one more quick thing!
 Rick: Sure, what's up?
 Bao: When we implement the Sonnet support, can we also make sure we log which model was used for each request? I think that'll be useful for analytics later - like, seeing which customers are using Sonnet versus Haiku, understanding the cost breakdown...
 Rick: Oh, good call. Yeah, we should definitely log that. We can add it to our existing request logging system.
-Bao: Perfect. And maybe even surface it in the UI? Like, a little indicator that says "This response was generated using Claude Sonnet 4-5"?
+Bao: Perfect. And maybe even surface it in the UI? Like, a little indicator that says "This response was generated using Claude Sonnet 5"?
 Rick: Hmm, that could be useful for transparency. Like, users can see exactly what they're getting.
 Bao: Right. And if they're wondering why their costs are higher, they can see "Oh, I've been using Sonnet for everything, that's why."
 Rick: Makes sense. I'll add that to the spec. It should be pretty straightforward - just a small badge or tag next to the response.

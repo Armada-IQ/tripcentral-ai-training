@@ -29,6 +29,7 @@ ___
 
 * Leading engineering teams are pushing the boundaries of what AI can do — most code is now AI-generated
 
+* Software is transforming; from logical verifiable systems → to complex adaptive systems
 
 ---
 
@@ -45,17 +46,6 @@ ___
 * There exist systematic approaches to shrink the overhang while keeping control and accountability of the code we ship → “the faster you go, the more you need someone to steer”
 
 * Understand heuristics, thought patterns, and guiding principles – <span v-mark.underline.red> explore and adapt them to our own</span> style of work
-
-
----
-layout: center
----
-
-## AI is fundamentally changing software
-
-<br>
-
-## From logical verifiable systems → to complex adaptive systems
 
 ---
 
@@ -120,7 +110,7 @@ ___
 layout: center
 ---
 
-# Challenge 1: Repo Onboarding [~10 mins]
+# Challenge 1: Repo Onboarding
 
 ---
 
@@ -367,7 +357,7 @@ ___
 layout: center
 ---
 
-# Claude Code - Hands-on Demo [~20 mins]
+# Claude Code - Hands-on Demo
 
 
 ---
@@ -383,6 +373,7 @@ ___
 **Task:** Onboard onto the repo and explore agent capabilities to get the system running
   * Explore Claude Code features/capabilities
   * Implement Tier 1 Items from FEATURES.md
+  * Create a shareable artifact documenting data flow between FE/BE
 
 ---
 
@@ -390,11 +381,11 @@ ___
 
 ___
 
-* <u>My "deep thinking" model:</u> Claude Opus 4.7 xhigh: Deep thinking for truly complex problems, slower, can overthink → explore complex ideas and execute on them (flex to max)
+* <u>My "deep thinking" model:</u> Claude Opus 5 xhigh: Deep thinking for truly complex problems, slower, can overthink → explore complex ideas and execute on them (flex to max)
 
-* <u>My "quick execution" model:</u> Claude Sonnet 4.6 1M high/xhigh: Fast, practical, powerful, good for simple tasks
+* <u>My "quick execution" model:</u> Claude Sonnet 5 1M high/xhigh: Fast, practical, powerful, good for simple tasks
 
-* <u>Different models, different perspectives:</u> models are post-trained differently and have meaningfully different dispositions → for architecture exploration or code review, get a second opinion from a different model family ("don't grade your own exam")
+* <u>Different models, different perspectives:</u> models are post-trained differently and have meaningfully different dispositions → for architecture exploration or code review, get an opinion from a different model family ("don't grade your own exam")
 
 * <u>Manage your context window:</u> performance degrades and cost climbs as the window fills ("context rot") → use `/context` to monitor, `/clear` between unrelated tasks, `/compact` mid-session
 
@@ -411,7 +402,7 @@ ___
 
 
 **Before stacking harness complexity, build a feel for what AI is good at — and where it struggles**
-* <u>The jagged edge of intelligence:</u> models are unpredictably good at some things and bad at others — has AI seen what you're trying to do? (most code online is Python/TypeScript; obscure stacks and proprietary patterns are weak spots)
+* <u>The jagged edge of intelligence:</u> models are unpredictably good at some things and bad at others — has AI seen what you're trying to do? (most code online is Python/JavaScript; obscure stacks and proprietary patterns are weak spots)
 
 * <u>This is a skill that compounds:</u> developing intuition takes practice — pay attention to what worked when AI produced great output, and what was missing when it struggled
 

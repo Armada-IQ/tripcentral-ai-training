@@ -143,7 +143,7 @@ ___
 layout: center
 ---
 
-# Hands-On: Refine your `CLAUDE.md` for ETL Anything [~5 mins]
+# Hands-On: Refine your `CLAUDE.md` for ETL Anything
 
 ---
 
@@ -313,7 +313,7 @@ Select: 1 2 3 4 | 1-4 | all | none
 layout: center
 ---
 
-# Challenge 4a: Build a Skill Library [~10 mins]
+# Challenge 4a: Build a Skill Library
 
 ---
 
@@ -352,7 +352,7 @@ ___
 
 **When to use: specialized/parallel tasks, run in their own context window with their own tools and model**
 
-* **Set up with `/agents`** (interactive UI) or write `.claude/agents/<name>.md` manually
+* **Set up with Claude** or write `.claude/agents/<name>.md` manually
 
 * **YAML frontmatter:** e.g., `name`, `description`, `tools`, `disallowedTools`, `model`, `permissionMode`, `hooks`, `skills`, `memory`, `isolation`, `color`
 
@@ -378,10 +378,51 @@ ___
 | **general-purpose** | All tools, parent model                 | Multi-step tasks needing both research and action.                      |
 
 ---
+
+## Subagent - Debugger Example
+
+___
+
+<br>
+
+```markdown {*}{maxHeight:'400px'}
+---
+name: debugger
+description: Debugging specialist for errors, test failures, and unexpected behavior. Use proactively when encountering any issues.
+tools: Read, Edit, Bash, Grep, Glob
+---
+
+You are an expert debugger specializing in root cause analysis.
+
+When invoked:
+1. Capture error message and stack trace
+2. Identify reproduction steps
+3. Isolate the failure location
+4. Implement minimal fix
+5. Verify solution works
+
+Debugging process:
+- Analyze error messages and logs
+- Check recent code changes
+- Form and test hypotheses
+- Add strategic debug logging
+- Inspect variable states
+
+For each issue, provide:
+- Root cause explanation
+- Evidence supporting the diagnosis
+- Specific code fix
+- Testing approach
+- Prevention recommendations
+
+Focus on fixing the underlying issue, not the symptoms.
+```
+
+---
 layout: center
 ---
 
-# Hands-On: Build a Custom Subagents [~5 mins]
+# Hands-On: Build a Custom Subagents
 
 ---
 
@@ -391,7 +432,7 @@ ___
 
 **Part 1 — Explore the built-ins.** Run Explore, Plan, and general-purpose agents on the ETL Anything repo.
 
-**Part 2 — Build `code-reviewer` together using `/agents`:**
+**Part 2 — Build `code-reviewer` together:**
 
 * **Tools:** `Read, Grep, Glob`
 * **`permissionMode: plan`**
@@ -406,7 +447,7 @@ ___
 layout: center
 ---
 
-# Challenge 4b: Build a Subagent [~10 mins]
+# Challenge 4b: Build a Subagent
 
 ---
 
@@ -414,7 +455,7 @@ layout: center
 ___
 
 **Scenario:** Your team will own this codebase. Encode a specialist that saves you time.
-**Task:** Pick ONE subagent to build with `/agents` — examples:
+**Task:** Pick ONE subagent to build with Claude — examples:
 * **`log-reader`** — `Bash, Read`; scans `backend/logs/` for errors and performance bottlenecks
 * **`test-runner`** — `Bash, Read`; runs tests and summarizes failure root causes
 * **`docs-gardener`** — `Read, Edit`; scans `docs/` for stale content, opens fix-up PRs

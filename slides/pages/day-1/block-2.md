@@ -159,7 +159,7 @@ ____
 * Gather external resources (API docs, examples)
 * Error messages and logs
 * Constraints and acceptance criteria
-* Can use other bigger/thinking models (e.g., Opus 4.7) for pure exploration, summarize back
+* Can use other bigger/thinking models (e.g., Opus 5) for pure exploration, summarize back
 * Can use single thread for Explore -> Plan (keep high-value context)
 
 
@@ -351,7 +351,7 @@ ___
 layout: center
 ---
 
-# EPE Framework - Hands-on Demo [~10 mins]
+# EPE Framework - Hands-on Demo
 
 ---
 
@@ -371,7 +371,7 @@ ___
 layout: center
 ---
 
-# Challenge 2: Build + Scope from the Backlog [~20 mins]
+# Challenge 2: Build + Scope from the Backlog
 
 ---
 

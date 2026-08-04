@@ -6,7 +6,7 @@ transition: slide-left
 
 <div class="flex items-center justify-center h-full">
   <div class="text-4xl font-bold text-left">
-    Block 4: 
+    Block 5: 
     <br>
     Pod Challenge & Wrap-up
     <br>
@@ -17,7 +17,7 @@ transition: slide-left
 layout: center
 ---
 
-# Pod Challenge: Build the Full ETL Anything Pipeline
+# Challenge: Build the Full ETL Anything Pipeline
 
 ---
 
@@ -25,11 +25,11 @@ layout: center
 
 ___
 
-**Scenario:** Compose everything you've built today — EPE, hooks, skills, subagents, audit logging — into a real production-shape pipeline on top of the workshop project.
+**Scenario:** Compose everything you've built today — Claude Code functionality, EPE, skills, subagents — to expand ETL Anything functionality and test it against a challenge document.
 
 - The **PDF Partitioner** carries over from Block 3
 - Your **CLAUDE.md, skills, subagents** from Block 4 are in place
-- Your **test suite + hooks** from Block 5 are wired in
+
 
 ---
 
@@ -43,10 +43,9 @@ ___
 
 | Component                | Required behavior                                                                                                               |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| **PDF Partitioner Node** | Extract text from PDFs (multi-page). Handle corrupted files gracefully. Emit text + page metadata. _(Carry over from Block 3.)_ |
+| **PDF Partitioner Node** | Extract text from PDFs (multi-page). Emit text + page metadata. _(Carry over from Block 3.)_ |
 | **Quality Control Node** | Agent assesses output quality. Routes via Rule node: **auto-approve** (pass) OR **human review** (fail).                        |
 | **Audit Logging**        | Log every backend agent/LLM input/output through the pipeline to a structured file (`logs/run-<id>.jsonl`). Viewable per-run.   |
-| **Complete Testing**     | Agent-designed tests: BE unit + integration + FE component (Vitest) + Playwright E2E for the canonical flow.                    |
 
 </div>
 
@@ -69,8 +68,6 @@ From `FEATURES.md`, layer in **one** Tier 2 feature your pod hasn't finished yet
 ___
 
 - **Working pipeline** on the ETL Anything app — end-to-end demo
-
-- **Comprehensive test suite** — target 90% coverage on new code
 
 - **Audit log artifact** (`logs/run-*.jsonl`) — viewable per pipeline run
 

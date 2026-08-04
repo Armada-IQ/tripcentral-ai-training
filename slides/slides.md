@@ -59,6 +59,10 @@ src: pages/day-1/block-4.md
 ---
 
 ---
+src: pages/day-1/block-5.md
+---
+
+---
 layout: center
 image: https://cover.sli.dev
 transition: fade-out

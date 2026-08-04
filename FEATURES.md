@@ -10,7 +10,7 @@ Each participant picks features from this menu for the challenges. Features are 
 | **Default node width 1.5×**   | FE      |                 | Node components use mismatched sizes. Standardize sizing across InputNode / ReasoningNode / OutputNode / RuleNode. Acceptance: visual parity, no horizontal scroll on a default canvas with 4 nodes for standard viewport. |
 | **Toast/snackbar for status** | FE      |        ✓        | Replace the inline emoji status messages ("✅", "❌") with a real toast component. Acceptance: success, error, and progress all render through the new component; visible from anywhere on the canvas.                     |
 | **Error detail surfacing**    | FE      |                 | Backend returns `error` on `ExecutionStatus`; UI swallows most of it. Show full error in a node-level tooltip/modal on failed nodes (similar to n8n).                                                                      |
-| **Expand model support**      | FE + BE |        ✓        | Hardcoded today to Haiku 4.5. Add Anthropic model family -> Sonnet 4.6 and Opus 4.7. Wire the dropdown, surface model in execution status, validate per-node.                                                              |
+| **Expand model support**      | FE + BE |        ✓        | Hardcoded today to Haiku 4.5. Add Anthropic model family -> Sonnet 5 and Opus 5. Wire the dropdown, surface model in execution status, validate per-node.                                                                  |
 
 ## Tier 2 — Build (new functionality)
 

@@ -105,7 +105,7 @@ ___
 
 ___
 
-**Foundations of Agentic Engineering <span class="text-gray-400">[6 hours]</span>**
+**Foundations of Agentic Engineering <span class="text-gray-400">[6.5 hours]</span>**
 
 * **Block 1:** Introduction, Foundations, and Tools <span class="text-gray-400">[90 minutes]</span>
 
@@ -117,9 +117,11 @@ ___
 
 ___
 
-* **Block 3:** Agentic Engineering Patterns <span class="text-gray-400">[90 minutes]</span>
+* **Block 3:** Agentic Engineering Patterns <span class="text-gray-400">[60 minutes]</span>
 
 * **Block 4:** Rules, Skills, and Subagents <span class="text-gray-400">[90 minutes]</span>
+
+* **Block 5:** Pod Challenge & Wrap-up <span class="text-gray-400">[60 mins]</span>
 
 ---
 
@@ -127,13 +129,11 @@ ___
 
 ___
 
-**Quality Gates, Automations, and Multi-agent Scaling <span class="text-gray-400">[4 hrs]</span>**
+**Quality Gates, Automations, and Multi-agent Scaling <span class="text-gray-400">[6 hrs]</span>**
 
-* **Block 1:** Testing, Hooks, and Code Review <span class="text-gray-400">[60 minutes]</span>
+* **Block 1:** Testing, Hooks, and Code Review <span class="text-gray-400">[90 minutes]</span>
 
-* **Block 2:** Automations <span class="text-gray-400">[60 minutes]</span>
-
-* **Block 3:** Multi-Agent Orchestration <span class="text-gray-400">[60 mins]</span>
+* **Block 2:** Automations <span class="text-gray-400">[90 minutes]</span>
 
 ___
 
@@ -141,5 +141,7 @@ ___
 
 ___
 
-* **Block 4:** Pod Challenge & Wrap-up <span class="text-gray-400">[60 mins]</span>
+* **Block 3:** Multi-Agent Orchestration <span class="text-gray-400">[90 mins]</span>
+
+* **Block 4:** Pod Challenge & Wrap-up <span class="text-gray-400">[90 mins]</span>
 
