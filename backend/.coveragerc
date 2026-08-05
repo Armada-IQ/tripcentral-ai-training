@@ -1,0 +1,36 @@
+# Coverage configuration for the ETL Anything API.
+#
+# `pytest --cov` with no source argument measures everything imported that
+# isn't stdlib or third-party, which pulls in the test modules themselves and
+# reports a flattering number. Pinning `source` to the application code keeps
+# the percentage honest.
+
+[run]
+# Branch coverage as well as line coverage — the engine's value comes from its
+# error paths, and a line-only number counts a half-taken `if` as covered.
+branch = True
+source = .
+omit =
+    tests/*
+    # A live API smoke script, not a test module. It matches pytest's
+    # `test_*.py` discovery pattern and is only kept out of collection by
+    # `testpaths = tests`, so exclude it explicitly here too.
+    scripts/test_anthropic.py
+    venv/*
+    .venv/*
+
+[report]
+show_missing = True
+skip_covered = False
+exclude_also =
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    raise NotImplementedError
+
+[html]
+directory = htmlcov
+title = ETL Anything — backend coverage
+
+[json]
+output = coverage.json
+show_contexts = False

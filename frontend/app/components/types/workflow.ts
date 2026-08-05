@@ -12,7 +12,12 @@ export interface InputNodeData extends NodeData {
 
 export interface ReasoningNodeData extends NodeData {
   prompt?: string;
-  model?: "claude-haiku-4-5";
+  model?: "claude-haiku-4-5" | "claude-sonnet-5";
+  temperature?: number;
+}
+
+export interface PartitionNodeData extends NodeData {
+  model?: "claude-opus-5" | "claude-sonnet-5" | "claude-haiku-4-5";
   temperature?: number;
 }
 

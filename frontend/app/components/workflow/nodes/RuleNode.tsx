@@ -55,7 +55,7 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
 
   const getRuleDisplay = () => {
     if (conditions.length === 0 || !conditions[0].variable) {
-      return "Set rule conditions";
+      return "Set the split";
     }
     const count = conditions.filter((c) => c.variable).length;
     return `${count} condition${count !== 1 ? "s" : ""} (${logic})`;
@@ -76,31 +76,33 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
 
   return (
     <div
-      className={`relative px-4 py-3 rounded-lg border-2 ${
-        selected ? "border-teal-500" : "border-gray-300"
-      } bg-white shadow-lg min-w-[300px]`}
+      className={`relative px-4 py-3 rounded-lg ui-panel bg-surface shadow-lg min-w-[300px] ${
+        selected ? "outline outline-2 outline-accent" : ""
+      }`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="w-3 h-3 bg-teal-500"
+        className="w-3 h-3 bg-accent"
       />
 
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <GitBranch className="w-4 h-4 text-teal-600" />
-          <span className="font-semibold text-sm">Rule Node</span>
+          <GitBranch className="w-4 h-4 text-accent-ink" />
+          <span className="font-display font-bold text-xs tracking-wider uppercase text-ink-strong">
+            Junction
+          </span>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => setShowConfig(!showConfig)}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-ink-muted hover:text-ink"
           >
             <Settings className="w-4 h-4" />
           </button>
           <button
             onClick={handleDelete}
-            className="text-gray-400 hover:text-red-500 transition-colors"
+            className="text-ink-faint hover:text-danger transition-colors"
             title="Delete node"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -110,12 +112,12 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
 
       {showConfig && (
         <div
-          className="mt-2 p-3 bg-gray-50 rounded nodrag"
+          className="mt-2 p-3 rounded-md bg-sunk ui-inset nodrag"
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
           <div className="mb-2">
-            <label className="text-xs font-semibold text-gray-700">
+            <label className="text-xs font-semibold text-ink">
               Conditions
             </label>
           </div>
@@ -134,7 +136,7 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
                   onMouseDown={(e) => e.stopPropagation()}
                 />
                 <select
-                  className="flex-1 text-xs border rounded px-2 py-1.5 nodrag bg-white"
+                  className="flex-1 text-xs border rounded px-2 py-1.5 nodrag bg-surface"
                   value={condition.operator}
                   onChange={(e) =>
                     handleConditionChange(index, "operator", e.target.value)
@@ -159,7 +161,7 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
                 />
                 <button
                   onClick={() => removeCondition(index)}
-                  className="text-gray-400 hover:text-red-500 disabled:opacity-30"
+                  className="text-ink-faint hover:text-danger disabled:opacity-30"
                   disabled={conditions.length === 1}
                   title="Remove condition"
                 >
@@ -170,7 +172,7 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
               {index < conditions.length - 1 && (
                 <div className="flex items-center mb-2">
                   <select
-                    className="text-xs border rounded px-2 py-1 nodrag bg-white"
+                    className="text-xs border rounded px-2 py-1 nodrag bg-surface"
                     value={logic}
                     onChange={(e) =>
                       updateLogic(e.target.value as "AND" | "OR")
@@ -187,25 +189,23 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
 
           <button
             onClick={addCondition}
-            className="w-full mt-2 text-xs border border-dashed border-gray-300 rounded px-2 py-1.5 text-gray-600 hover:border-teal-500 hover:text-teal-600 hover:bg-white transition-colors"
+            className="w-full mt-2 text-xs border border-dashed border-line-strong rounded px-2 py-1.5 text-ink-muted hover:border-accent hover:text-accent-ink hover:bg-surface transition-colors"
             onMouseDown={(e) => e.stopPropagation()}
           >
             Add condition
           </button>
 
-          <div className="mt-3 pt-3 border-t border-gray-200">
-            <div className="text-xs font-medium text-gray-700 mb-2">
-              Outputs
-            </div>
+          <div className="mt-3 pt-3 border-t border-line">
+            <div className="text-xs font-medium text-ink mb-2">Lanes</div>
             <div className="flex gap-2">
-              <div className="flex-1 px-2 py-1 bg-green-50 border border-green-200 rounded">
-                <label className="text-xs text-green-700 font-medium">
-                  True
+              <div className="flex-1 px-2 py-1 rounded bg-success-soft border border-success-line">
+                <label className="text-xs text-success-ink font-medium">
+                  Green
                 </label>
               </div>
-              <div className="flex-1 px-2 py-1 bg-red-50 border border-red-200 rounded">
-                <label className="text-xs text-red-700 font-medium">
-                  False
+              <div className="flex-1 px-2 py-1 rounded bg-danger-soft border border-danger-line">
+                <label className="text-xs text-danger-ink font-medium">
+                  Red
                 </label>
               </div>
             </div>
@@ -213,7 +213,7 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
         </div>
       )}
 
-      <div className="text-xs text-gray-600 mt-1">{getRuleDisplay()}</div>
+      <div className="text-xs text-ink-muted mt-1">{getRuleDisplay()}</div>
 
       {/* True Output Handle */}
       <Handle
@@ -221,7 +221,7 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
         position={Position.Right}
         id="true"
         style={{ top: "40%" }}
-        className="w-3 h-3 bg-green-500"
+        className="w-3 h-3 bg-success"
       />
 
       {/* False Output Handle */}
@@ -230,7 +230,7 @@ export const RuleNode: React.FC<NodeProps<RuleNodeData>> = ({
         position={Position.Right}
         id="false"
         style={{ top: "60%" }}
-        className="w-3 h-3 bg-red-500"
+        className="w-3 h-3 bg-danger"
       />
     </div>
   );

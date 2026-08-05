@@ -8,7 +8,6 @@ import ReactFlow, {
   Controls,
   Background,
   MiniMap,
-  MarkerType,
   Node,
   Edge,
   Connection,
@@ -20,6 +19,14 @@ import { nodeTypes } from "./nodes";
 import { Sidebar } from "./Sidebar";
 import { NodeData } from "../types/workflow";
 import { NODE_CONFIGS } from "./nodeConfig";
+import { buildEdge, buildWorkflowDefinition } from "./workflowPayload";
+
+/** Overlay tint on the minimap's out-of-viewport area. Rendered as an SVG
+ *  fill attribute, so it has to be a concrete colour rather than a CSS var. */
+const MINIMAP_MASK = "rgba(7, 7, 12, 0.75)";
+
+/** Fallback minimap dot for a node type with no registry entry. */
+const MINIMAP_FALLBACK = "#5e6480";
 
 const WorkflowCanvas: React.FC = () => {
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
@@ -27,7 +34,7 @@ const WorkflowCanvas: React.FC = () => {
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [reactFlowInstance, setReactFlowInstance] =
     useState<ReactFlowInstance | null>(null);
-  const [workflowName, setWorkflowName] = useState("Untitled Workflow");
+  const [workflowName, setWorkflowName] = useState("Untitled Run");
   const [workflowStatus, setWorkflowStatus] = useState<
     "idle" | "pending" | "processing" | "completed" | "failed"
   >("idle");
@@ -41,48 +48,11 @@ const WorkflowCanvas: React.FC = () => {
 
   const onConnect = useCallback(
     (params: Connection) => {
-      // Check if this edge is from a rule node to add labels
+      // The label/class/stroke decision lives in workflowPayload.ts so it can
+      // be tested without a browser; the visual result is covered in e2e.
       const sourceNode = nodes.find((n) => n.id === params.source);
-      const isRuleNode = sourceNode?.type === "rule";
 
-      // Determine label and style based on source handle
-      let edgeLabel = "";
-      let edgeStyle = { stroke: "#14b8a6", strokeWidth: 2 };
-      let labelStyle = {};
-      const labelBgStyle = { fill: "#ffffff", fillOpacity: 0.9 };
-
-      if (isRuleNode && params.sourceHandle) {
-        if (params.sourceHandle === "true") {
-          edgeLabel = "True";
-          edgeStyle = { stroke: "#22c55e", strokeWidth: 2 };
-          labelStyle = { fill: "#15803d", fontWeight: 600, fontSize: 12 };
-        } else if (params.sourceHandle === "false") {
-          edgeLabel = "False";
-          edgeStyle = { stroke: "#ef4444", strokeWidth: 2 };
-          labelStyle = { fill: "#991b1b", fontWeight: 600, fontSize: 12 };
-        }
-      }
-
-      return setEdges((eds) =>
-        addEdge(
-          {
-            ...params,
-            type: "smoothstep",
-            animated: true,
-            style: edgeStyle,
-            markerEnd: {
-              type: MarkerType.ArrowClosed,
-              color: edgeStyle.stroke,
-            },
-            ...(edgeLabel && {
-              label: edgeLabel,
-              labelStyle: labelStyle,
-              labelBgStyle: labelBgStyle,
-            }),
-          },
-          eds
-        )
-      );
+      return setEdges((eds) => addEdge(buildEdge(sourceNode, params), eds));
     },
     [setEdges, nodes]
   );
@@ -151,7 +121,7 @@ const WorkflowCanvas: React.FC = () => {
 
       // Set status message
       if (execution.progress?.current_node) {
-        setStatusMessage(`Processing node: ${execution.progress.current_node}`);
+        setStatusMessage(`Running: ${execution.progress.current_node}`);
       }
 
       // Stop polling if execution is complete or failed
@@ -163,7 +133,7 @@ const WorkflowCanvas: React.FC = () => {
 
         setIsExecuting(false);
         setProgress(100);
-        setStatusMessage("✅ Workflow completed successfully!");
+        setStatusMessage("🏁 Crossed the line. Payout is ready.");
 
         // Don't auto-reset - let user see result and download
       } else if (execution.status === "failed") {
@@ -174,7 +144,7 @@ const WorkflowCanvas: React.FC = () => {
 
         setIsExecuting(false);
         setStatusMessage(
-          `❌ Error: ${execution.error || "Unknown error occurred"}`
+          `💥 Wrecked: ${execution.error || "Unknown error occurred"}`
         );
 
         // Reset status after 10 seconds
@@ -195,7 +165,9 @@ const WorkflowCanvas: React.FC = () => {
 
       setWorkflowStatus("failed");
       setStatusMessage(
-        `❌ Error: ${error instanceof Error ? error.message : "Polling failed"}`
+        `💥 Wrecked: ${
+          error instanceof Error ? error.message : "Polling failed"
+        }`
       );
       setIsExecuting(false);
     }
@@ -205,41 +177,16 @@ const WorkflowCanvas: React.FC = () => {
     try {
       setIsExecuting(true);
       setWorkflowStatus("pending");
-      setStatusMessage("Submitting workflow...");
+      setStatusMessage("Staging...");
       setProgress(0);
 
       // Build workflow definition from React Flow state
-      const workflowDefinition = {
-        nodes: nodes
-          .map((node) => {
-            // Get node configuration
-            const nodeType = node.type as string;
-            const config = NODE_CONFIGS[nodeType];
-
-            // Skip nodes without config or without backend support
-            if (!config || !config.backendType) {
-              return null;
-            }
-
-            return {
-              id: node.id,
-              type: config.backendType,
-              position: node.position,
-              data: config.dataMapper(node.data),
-            };
-          })
-          .filter((node): node is NonNullable<typeof node> => node !== null),
-        edges: edges.map((edge) => ({
-          id: edge.id,
-          source: edge.source,
-          target: edge.target,
-        })),
-      };
+      const workflowDefinition = buildWorkflowDefinition(nodes, edges);
 
       // Validate workflow has nodes
       if (workflowDefinition.nodes.length === 0) {
         setWorkflowStatus("failed");
-        setStatusMessage("Error: Workflow is empty. Please add nodes.");
+        setStatusMessage("Empty grid. Drag a part in from the garage.");
         setIsExecuting(false);
         return;
       }
@@ -268,7 +215,7 @@ const WorkflowCanvas: React.FC = () => {
       const executionId = result.execution_id;
 
       setCurrentExecutionId(executionId);
-      setStatusMessage("Workflow submitted! Polling for status...");
+      setStatusMessage("Green light! Tracking the run...");
 
       // Start polling for status
       pollingIntervalRef.current = setInterval(() => {
@@ -332,7 +279,7 @@ const WorkflowCanvas: React.FC = () => {
     } catch (error) {
       console.error("Download error:", error);
       alert(
-        `Download failed: ${
+        `Payout failed: ${
           error instanceof Error ? error.message : "Unknown error"
         }`
       );
@@ -340,16 +287,18 @@ const WorkflowCanvas: React.FC = () => {
   };
 
   return (
-    <div className="w-full h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between">
+    <div className="w-full h-screen bg-canvas">
+      {/* Header — asphalt bar under a lit neon rule. */}
+      <div className="ui-bar px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <h1 className="text-xl font-bold text-gray-900">ETL Anything</h1>
+          <h1 className="font-display text-lg font-bold text-accent ui-glow tracking-[0.2em] uppercase">
+            ETL Anything
+          </h1>
           <input
             type="text"
             value={workflowName}
             onChange={(e) => setWorkflowName(e.target.value)}
-            className="px-3 py-1 text-sm border rounded-md"
+            className="px-3 py-1 text-sm rounded-md ui-inset"
           />
         </div>
 
@@ -357,60 +306,59 @@ const WorkflowCanvas: React.FC = () => {
           <button
             onClick={runWorkflow}
             disabled={isExecuting}
-            className={`flex items-center gap-2 px-4 py-2 text-sm rounded-md transition-colors ${
+            className={`flex items-center gap-2 px-4 py-2 text-sm rounded-md font-display font-bold tracking-wider uppercase transition-colors ${
               isExecuting
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-teal-600 hover:bg-teal-700"
-            } text-white`}
+                ? "bg-disabled text-ink-muted cursor-not-allowed"
+                : "bg-accent-strong hover:bg-accent-hover text-on-accent"
+            }`}
           >
             <Play className="w-4 h-4" />
-            {isExecuting ? "Running..." : "Run Workflow"}
+            {isExecuting ? "Redlining..." : "Launch"}
           </button>
           {workflowStatus === "completed" && currentExecutionId && (
             <button
               onClick={downloadOutput}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm rounded-md font-display font-bold tracking-wider uppercase bg-success-strong hover:bg-success-hover text-on-accent transition-colors"
             >
               <Download className="w-4 h-4" />
-              Download Output
+              Collect Payout
             </button>
           )}
-          <button className="flex items-center gap-2 px-4 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50 transition-colors">
+          <button className="flex items-center gap-2 px-4 py-2 text-sm rounded-md font-display tracking-wider uppercase bg-surface text-ink border border-line hover:border-accent hover:text-accent transition-colors">
             <Save className="w-4 h-4" />
-            Save
+            Save Build
           </button>
         </div>
       </div>
 
       {/* Status Bar */}
       {workflowStatus !== "idle" && (
-        <div className="bg-white border-b border-gray-200 px-6 py-2">
+        <div className="bg-surface border-b border-line px-6 py-2">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <div
                 className={`w-2 h-2 rounded-full ${
                   workflowStatus === "completed"
-                    ? "bg-green-500"
+                    ? "bg-success"
                     : workflowStatus === "failed"
-                    ? "bg-red-500"
-                    : "bg-blue-500 animate-pulse"
+                    ? "bg-danger"
+                    : "bg-info animate-pulse"
                 }`}
               />
-              <span className="text-sm font-medium text-gray-700">
-                {workflowStatus === "pending" && "Submitting workflow..."}
-                {workflowStatus === "processing" &&
-                  `Processing... ${progress}%`}
-                {workflowStatus === "completed" && "Complete"}
-                {workflowStatus === "failed" && "Error"}
+              <span className="text-sm font-medium text-ink">
+                {workflowStatus === "pending" && "Staging..."}
+                {workflowStatus === "processing" && `Redlining... ${progress}%`}
+                {workflowStatus === "completed" && "Crossed the line!"}
+                {workflowStatus === "failed" && "Wrecked."}
               </span>
             </div>
             <div className="flex-1 flex items-center gap-3">
-              <span className="text-sm text-gray-600">{statusMessage}</span>
+              <span className="text-sm text-ink-muted">{statusMessage}</span>
               {workflowStatus === "processing" && (
                 <div className="flex-1 max-w-xs">
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="w-full bg-track rounded-full h-2">
                     <div
-                      className="bg-teal-600 h-2 rounded-full transition-all duration-300"
+                      className="bg-accent h-2 rounded-full transition-all duration-300"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -442,17 +390,18 @@ const WorkflowCanvas: React.FC = () => {
             onDragOver={onDragOver}
             nodeTypes={nodeTypes}
             fitView
-            className="bg-gray-50"
+            className="bg-canvas"
           >
-            <Background color="#e5e7eb" gap={20} />
+            {/* Dot colour comes from CSS (.react-flow__background circle) so
+                it follows the theme without a re-render. */}
+            <Background gap={20} />
             <MiniMap
-              nodeColor={(node) => {
-                const config = NODE_CONFIGS[node.type as string];
-                return config?.color || "#6b7280";
-              }}
-              className="bg-white border border-gray-200"
+              nodeColor={(node) =>
+                NODE_CONFIGS[node.type as string]?.color ?? MINIMAP_FALLBACK
+              }
+              maskColor={MINIMAP_MASK}
             />
-            <Controls className="bg-white border border-gray-200" />
+            <Controls />
           </ReactFlow>
 
           <Sidebar />

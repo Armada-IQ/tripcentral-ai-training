@@ -1,34 +1,312 @@
 @import "tailwindcss";
 
+/* ── Semantic tokens ──────────────────────────────────────────────────────
+   Night-street neon skin: asphalt black, cyan primary, magenta underglow,
+   sodium-vapour amber. Components reference these by name (bg-surface,
+   text-ink, border-line), never a raw shade, so a palette change is an edit
+   here and nowhere else.
+
+   Single theme — there is no light variant and no .dark class. Every surface
+   is dark, so unlike a two-family palette there is exactly one ink ramp and
+   any surface can carry any --ink-* token. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* surfaces */
+  --canvas: #07070c;         /* asphalt behind the flow canvas */
+  --surface: #12121b;        /* card / panel                   */
+  --surface-sunk: #0d0d15;   /* inset config panels            */
+  --surface-hover: #1b1b27;
+
+  /* top bar */
+  --bar: #0b0b13;
+  --bar-line: rgba(0, 229, 255, 0.35);
+
+  /* lines */
+  --line: #262a3a;
+  --line-strong: #343a50;
+
+  /* text */
+  --ink: #c8ccdc;
+  --ink-strong: #f0f3ff;
+  --ink-muted: #8a90a8;
+  --ink-faint: #5e6480;
+
+  /* neon primary (cyan) — filled buttons take dark ink, not white, because a
+     saturated neon fill is far too bright to carry light text */
+  --accent: #00e5ff;
+  --accent-strong: #00e5ff;
+  --accent-hover: #5cf0ff;
+  --accent-ink: #4fe3ff;
+  --accent-soft: rgba(0, 229, 255, 0.12);
+  --accent-soft-hover: rgba(0, 229, 255, 0.22);
+  --on-accent: #04121a;
+
+  /* neon secondary (hot magenta) — the underglow */
+  --accent-2: #ff2d95;
+
+  /* sodium streetlight */
+  --amber: #ffb020;
+
+  /* status — green light / red light */
+  --success: #39ff88;
+  --success-strong: #14b866;
+  --success-hover: #0f9b55;
+  --success-soft: rgba(57, 255, 136, 0.12);
+  --success-line: rgba(57, 255, 136, 0.35);
+  --success-ink: #7dffb8;
+
+  --danger: #ff2d55;
+  --danger-soft: rgba(255, 45, 85, 0.12);
+  --danger-line: rgba(255, 45, 85, 0.35);
+  --danger-ink: #ff8098;
+
+  --info: #7aa2ff;
+
+  --disabled: #2a2d3a;
+  --track: #1c1f2b;          /* progress bar track */
+
+  /* flow canvas chrome */
+  --dot: #1e2130;            /* background dot grid */
+  --minimap-mask: rgba(7, 7, 12, 0.75);
 }
 
+/* `inline` makes utilities emit the underlying var() rather than resolving it
+   once at :root. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunk: var(--surface-sunk);
+  --color-surface-hover: var(--surface-hover);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bar: var(--bar);
+  --color-bar-line: var(--bar-line);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-strong: var(--ink-strong);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-hover: var(--accent-soft-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-2: var(--accent-2);
+  --color-amber: var(--amber);
+
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-success-hover: var(--success-hover);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-success-ink: var(--success-ink);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-danger-ink: var(--danger-ink);
+
+  --color-info: var(--info);
+  --color-disabled: var(--disabled);
+  --color-track: var(--track);
+
+  --font-sans: var(--font-body);
+  --font-body: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-geist-mono);
+
+  /* Drop shadows go deep and soft here rather than tight — a card floating
+     over asphalt. The neon rim and underglow come from .ui-panel. */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.65);
+  --shadow-xl: 0 16px 44px rgba(0, 0, 0, 0.7);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body), "Segoe UI", system-ui, sans-serif;
 }
 
-/* Override React Flow default node styles */
+/* ── Interface chrome ─────────────────────────────────────────────────────
+   Named for what they do, not for the theme, so a future reskin is a values
+   edit in this file rather than a class rename across every component. */
+
+/* Raised card: neon rim, magenta underglow bleeding from beneath, deep drop.
+   Note this sets `box-shadow` outright and, being unlayered, overrides any
+   Tailwind `shadow-*` on the same element — the shadow is fully specified
+   here on purpose. */
+.ui-panel {
+  border: 1px solid var(--line);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.035),
+    rgba(255, 255, 255, 0) 55%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(0, 229, 255, 0.05), 0 14px 30px -10px rgba(255, 45, 149, 0.3),
+    0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+/* Sunken slot for config panels and typed input. */
+.ui-inset {
+  border: 1px solid var(--line);
+  background-color: var(--surface-sunk);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* Top bar: asphalt gradient under a lit neon rule. */
+.ui-bar {
+  background-color: var(--bar);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(0, 0, 0, 0.35)
+  );
+  border-bottom: 1px solid var(--bar-line);
+  box-shadow: 0 1px 18px rgba(0, 229, 255, 0.18);
+}
+
+/* Neon sign bloom. Applied to the wordmark and other lit text. */
+.ui-glow {
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.65),
+    0 0 22px rgba(0, 229, 255, 0.35);
+}
+
+/* ── Form controls ────────────────────────────────────────────────────────
+   Node config panels use bare `border rounded` with no colour utilities, so
+   without this the browser default (white bg / black text) survives. These
+   rules sit outside any @layer, so they outrank those utilities whatever
+   their specificity. */
+input,
+select,
+textarea {
+  background-color: var(--surface-sunk);
+  color: var(--ink-strong);
+  border-color: var(--line-strong);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--accent), 0 0 14px rgba(0, 229, 255, 0.35);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* ── React Flow ───────────────────────────────────────────────────────────
+   v11 ships no CSS custom properties (that's v12), so every themed surface
+   needs an explicit override. Selectors are scoped under `.react-flow` for
+   0,2,0 specificity — enough to beat both the library's own 0,1,0 rules and
+   any Tailwind utility, regardless of stylesheet import order. */
+
+/* Strip default node chrome: every node component draws its own card. */
 .react-flow__node {
   padding: 0 !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
+}
+
+/* <Background> renders <circle fill={color}>; a presentation attribute, which
+   any CSS rule outranks — so the dot grid is themed here rather than by
+   passing a colour prop from JS. */
+.react-flow .react-flow__background circle {
+  fill: var(--dot);
+}
+
+/* Default is `1px solid white`. Lit ports instead — these are the plugs. */
+.react-flow .react-flow__handle {
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* Default selected-edge stroke is #555, invisible against asphalt. */
+.react-flow .react-flow__edge.selected .react-flow__edge-path,
+.react-flow .react-flow__edge:focus .react-flow__edge-path,
+.react-flow .react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke: var(--accent);
+}
+
+/* Light the wire itself — this is the underglow running between the cars. */
+.react-flow .react-flow__edge-path {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+/* Edge labels: the pill background defaults to solid white and the text to
+   black. Themed here rather than via inline labelStyle/labelBgStyle so that
+   edges already on the canvas recolour if the palette changes. */
+.react-flow .react-flow__edge-textbg {
+  fill: var(--surface);
+  fill-opacity: 0.92;
+}
+
+.react-flow .react-flow__edge-text {
+  fill: var(--ink-strong);
+  font-weight: 700;
+}
+
+.react-flow .wf-edge--true .react-flow__edge-text {
+  fill: var(--success-ink);
+}
+
+.react-flow .wf-edge--false .react-flow__edge-text {
+  fill: var(--danger-ink);
+}
+
+.react-flow .react-flow__controls {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+.react-flow .react-flow__controls-button {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.react-flow .react-flow__controls-button:hover {
+  background: var(--surface-hover);
+  color: var(--accent);
+}
+
+/* Control glyphs are SVG paths filled with a hardcoded dark colour. */
+.react-flow .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.react-flow .react-flow__minimap {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+/* Default is a translucent white pill — reads as a bright smudge on asphalt. */
+.react-flow .react-flow__attribution {
+  background: transparent;
+}
+
+.react-flow .react-flow__attribution a {
+  color: var(--ink-faint);
 }

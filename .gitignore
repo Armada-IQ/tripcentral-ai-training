@@ -57,3 +57,6 @@ leaderboard/
 # 
 .claude/settings.local.json
 .claude/worktrees/
+
+# --- Generated coverage report (rebuild with scripts/coverage.sh) ---
+coverage-report.html

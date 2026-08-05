@@ -4,14 +4,10 @@ description: Extract one lesson from recent work and propose where it belongs (C
 allowed-tools: Bash(git *), Read, Edit
 ---
 
-## Inputs (auto-injected)
-
-- Diff: !`git diff origin/main...HEAD`
-- Existing path-scoped rules: !`ls .claude/rules/ 2>/dev/null`
-
 ## Workflow
 
-1. Identify the single most impactful lesson from this work and the feedback I provided or tests that failed
-2. Classify it: hard rule | scoped rule | docs entry | test | skill
-3. Propose the exact diff. Wait for approval before applying
-4. If approved, apply, then suggest pruning anything in CLAUDE.md this supersedes
+1. Review the diff between the current branch and `origin/main` to see what changed in this work, and check whether any path-scoped rules already exist under `.claude/rules/`.
+2. Identify the single most impactful lesson from this work and the feedback I provided or tests that failed
+3. Classify it: hard rule | scoped rule | docs entry | test | skill
+4. Propose the exact diff. Wait for approval before applying
+5. If approved, apply, then suggest pruning anything in CLAUDE.md this supersedes

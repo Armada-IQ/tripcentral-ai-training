@@ -5,7 +5,14 @@
  * Defines how frontend nodes map to backend, their appearance, and behavior.
  */
 
-import { Upload, Brain, GitBranch, Download, LucideIcon } from "lucide-react";
+import {
+  Upload,
+  Brain,
+  GitBranch,
+  Download,
+  Layers,
+  LucideIcon,
+} from "lucide-react";
 
 /**
  * Configuration for a single node type
@@ -26,9 +33,11 @@ export interface NodeConfig {
   /** Lucide icon component */
   icon: LucideIcon;
   
-  /** Hex color for minimap and styling */
+  /** Hex color for the minimap dot — the minimap renders node dots as SVG
+   *  fills via a JS callback, which no CSS utility can reach, so the value
+   *  has to be a literal here rather than a token in globals.css. */
   color: string;
-  
+
   /** Whether to show in sidebar node library */
   showInSidebar: boolean;
   
@@ -51,10 +60,10 @@ export const NODE_CONFIGS: Record<string, NodeConfig> = {
   input: {
     frontendType: "input",
     backendType: "input",
-    label: "Input Node",
-    description: "Data sources & uploads",
+    label: "Cargo",
+    description: "Pick up the shipment",
     icon: Upload,
-    color: "#14b8a6",
+    color: "#00e5ff",
     showInSidebar: true,
     dataMapper: (data) => ({
       fileId: data.fileId || "",
@@ -65,10 +74,10 @@ export const NODE_CONFIGS: Record<string, NodeConfig> = {
   reasoning: {
     frontendType: "reasoning",
     backendType: "llm", // Maps to "llm" on backend
-    label: "Reasoning Node",
-    description: "LLM processing",
+    label: "ECU Tune",
+    description: "Remap it through the AI",
     icon: Brain,
-    color: "#0891b2",
+    color: "#ff2d95",
     showInSidebar: true,
     dataMapper: (data) => ({
       prompt: data.prompt || "",
@@ -77,13 +86,27 @@ export const NODE_CONFIGS: Record<string, NodeConfig> = {
     }),
   },
 
+  partition: {
+    frontendType: "partition",
+    backendType: "partition",
+    label: "Chop Shop",
+    description: "Strip a doc into parts",
+    icon: Layers,
+    color: "#ffb020",
+    showInSidebar: true,
+    dataMapper: (data) => ({
+      model: data.model || "claude-sonnet-5",
+      temperature: data.temperature ?? 0.2,
+    }),
+  },
+
   output: {
     frontendType: "output",
     backendType: "output",
-    label: "Output Node",
-    description: "Export & save data",
+    label: "Finish Line",
+    description: "Bank the payout",
     icon: Download,
-    color: "#dc2626",
+    color: "#39ff88",
     showInSidebar: true,
     dataMapper: (data) => ({
       fileName: data.fileName || "output.json",
@@ -94,10 +117,10 @@ export const NODE_CONFIGS: Record<string, NodeConfig> = {
   rule: {
     frontendType: "rule",
     backendType: null, // Not yet supported by backend
-    label: "Rule Node",
-    description: "Business logic",
+    label: "Junction",
+    description: "Split the convoy",
     icon: GitBranch,
-    color: "#7c3aed",
+    color: "#a855f7",
     showInSidebar: true, // Show in sidebar for UI demo (filtered from execution)
     dataMapper: (data) => data, // Not sent to backend
   },

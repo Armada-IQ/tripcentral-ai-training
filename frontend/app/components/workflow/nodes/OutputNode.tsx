@@ -21,31 +21,33 @@ export const OutputNode: React.FC<NodeProps<OutputNodeData>> = ({
 
   return (
     <div
-      className={`relative px-4 py-3 rounded-lg border-2 ${
-        selected ? "border-teal-500" : "border-gray-300"
-      } bg-white shadow-lg min-w-[200px]`}
+      className={`relative px-4 py-3 rounded-lg ui-panel bg-surface shadow-lg min-w-[200px] ${
+        selected ? "outline outline-2 outline-accent" : ""
+      }`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="w-3 h-3 bg-teal-500"
+        className="w-3 h-3 bg-accent"
       />
 
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
-          <Download className="w-4 h-4 text-teal-600" />
-          <span className="font-semibold text-sm">Output Node</span>
+          <Download className="w-4 h-4 text-accent-ink" />
+          <span className="font-display font-bold text-xs tracking-wider uppercase text-ink-strong">
+            Finish Line
+          </span>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => setShowConfig(!showConfig)}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-ink-muted hover:text-ink"
           >
             <Settings className="w-4 h-4" />
           </button>
           <button
             onClick={handleDelete}
-            className="text-gray-400 hover:text-red-500 transition-colors"
+            className="text-ink-faint hover:text-danger transition-colors"
             title="Delete node"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -55,11 +57,11 @@ export const OutputNode: React.FC<NodeProps<OutputNodeData>> = ({
 
       {showConfig && (
         <div
-          className="mt-2 p-2 bg-gray-50 rounded nodrag"
+          className="mt-2 p-2 rounded-md bg-sunk ui-inset nodrag"
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
-          <label className="text-xs font-medium text-gray-700">
+          <label className="text-xs font-medium text-ink">
             Output Format:
           </label>
           <select
@@ -79,7 +81,7 @@ export const OutputNode: React.FC<NodeProps<OutputNodeData>> = ({
             <option value="md">Markdown</option>
           </select>
 
-          <label className="text-xs font-medium text-gray-700 mt-2 block">
+          <label className="text-xs font-medium text-ink mt-2 block">
             Output Filename:
           </label>
           <input
@@ -95,10 +97,10 @@ export const OutputNode: React.FC<NodeProps<OutputNodeData>> = ({
         </div>
       )}
 
-      <div className="text-xs text-gray-600 mt-1">
+      <div className="text-xs text-ink-muted mt-1">
         {data.fileName
-          ? `📝 ${data.fileName}`
-          : data.label || "Configure output"}
+          ? `🏁 ${data.fileName}`
+          : data.label || "Name the payout"}
       </div>
     </div>
   );

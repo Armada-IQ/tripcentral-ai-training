@@ -2,7 +2,7 @@
 from fastapi import FastAPI, BackgroundTasks, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from typing import Optional, Dict, Any, List, Union, Literal
 import uuid
 from datetime import datetime
@@ -21,6 +21,7 @@ from node_handlers import (
     handle_input_node,
     handle_llm_node,
     handle_output_node,
+    handle_partition_node,
     handle_langgraph_node,
 )
 
@@ -68,11 +69,53 @@ class OutputNodeData(BaseModel):
     format: str
 
 
+class PartitionNodeData(BaseModel):
+    model: str = "claude-sonnet-5"
+    temperature: Optional[float] = 0.2
+
+
+# Which data model belongs to which node type. Mirrors NODE_HANDLERS below —
+# adding a node type means adding an entry to both.
+NODE_DATA_MODELS: Dict[str, type[BaseModel]] = {
+    "input": InputNodeData,
+    "llm": LLMNodeData,
+    "output": OutputNodeData,
+    "partition": PartitionNodeData,
+}
+
+
 class Node(BaseModel):
     id: str
-    type: Literal["input", "llm", "output"]
+    type: Literal["input", "llm", "output", "partition"]
     position: Dict[str, float]
-    data: Union[InputNodeData, LLMNodeData, OutputNodeData]
+    data: Union[InputNodeData, LLMNodeData, OutputNodeData, PartitionNodeData]
+
+    @model_validator(mode="before")
+    @classmethod
+    def _match_data_to_type(cls, values: Any) -> Any:
+        """
+        Parse `data` with the model that belongs to `type`.
+
+        Left to itself, the Union above is resolved purely by shape, so a
+        payload can validate as the wrong member and then fail much later when
+        a handler reaches for a field that isn't there. A partition node
+        carrying a `prompt`, for instance, parses cleanly as LLMNodeData.
+
+        The tag lives on the parent rather than inside `data`, which is why
+        this is a validator and not Field(discriminator=...) — that would
+        require every client to repeat the type inside the data object.
+        """
+        if not isinstance(values, dict):
+            return values
+
+        node_type = values.get("type")
+        data = values.get("data")
+        model = NODE_DATA_MODELS.get(node_type)
+
+        if model is None or not isinstance(data, dict):
+            return values
+
+        return {**values, "data": model.model_validate(data)}
 
 
 class Edge(BaseModel):
@@ -135,6 +178,7 @@ NODE_HANDLERS = {
     "input": handle_input_node,
     "llm": handle_llm_node,
     "output": handle_output_node,
+    "partition": handle_partition_node,
 }
 
 
@@ -344,10 +388,17 @@ def execute_node_recursive(
         raise
 
 
-async def execute_workflow_engine(execution_id: str, workflow: WorkflowDefinition):
+def execute_workflow_engine(execution_id: str, workflow: WorkflowDefinition):
     """
     Background task to execute a workflow.
-    
+
+    Deliberately a plain `def`. Everything it calls — PDF parsing, the Anthropic
+    requests, file writes — is synchronous, so declaring it `async` had Starlette
+    await it directly on the event loop and block the whole server until the run
+    finished. As a sync function it is handed to a threadpool instead, which is
+    what lets the execute endpoint return immediately and the status polling
+    report progress while the work is still going on.
+
     Args:
         execution_id: Unique ID for this execution
         workflow: The workflow definition to execute

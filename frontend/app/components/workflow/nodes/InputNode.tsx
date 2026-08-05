@@ -102,33 +102,35 @@ export const InputNode: React.FC<NodeProps<InputNodeData>> = ({
 
   return (
     <div
-      className={`relative px-4 py-3 rounded-lg border-2 ${
-        selected ? "border-teal-500" : "border-gray-300"
-      } bg-white shadow-lg min-w-[200px]`}
+      className={`relative px-4 py-3 rounded-lg ui-panel bg-surface shadow-lg min-w-[200px] ${
+        selected ? "outline outline-2 outline-accent" : ""
+      }`}
     >
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           {sourceType === "drive" && (
-            <Cloud className="w-4 h-4 text-teal-600" />
+            <Cloud className="w-4 h-4 text-accent-ink" />
           )}
           {sourceType === "s3" && (
-            <Database className="w-4 h-4 text-teal-600" />
+            <Database className="w-4 h-4 text-accent-ink" />
           )}
           {sourceType === "upload" && (
-            <Upload className="w-4 h-4 text-teal-600" />
+            <Upload className="w-4 h-4 text-accent-ink" />
           )}
-          <span className="font-semibold text-sm">Input Node</span>
+          <span className="font-display font-bold text-xs tracking-wider uppercase text-ink-strong">
+            Cargo
+          </span>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => setShowConfig(!showConfig)}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-ink-muted hover:text-ink"
           >
             <Settings className="w-4 h-4" />
           </button>
           <button
             onClick={handleDelete}
-            className="text-gray-400 hover:text-red-500 transition-colors"
+            className="text-ink-faint hover:text-danger transition-colors"
             title="Delete node"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -138,11 +140,11 @@ export const InputNode: React.FC<NodeProps<InputNodeData>> = ({
 
       {showConfig && (
         <div
-          className="mt-2 p-2 bg-gray-50 rounded nodrag"
+          className="mt-2 p-2 rounded-md bg-sunk ui-inset nodrag"
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
-          <label className="text-xs font-medium text-gray-700">
+          <label className="text-xs font-medium text-ink">
             Source Type:
           </label>
           <select
@@ -159,24 +161,24 @@ export const InputNode: React.FC<NodeProps<InputNodeData>> = ({
           </select>
           {sourceType === "upload" && (
             <div className="mt-2">
-              <label className="text-xs font-medium text-gray-700 block mb-1">
+              <label className="text-xs font-medium text-ink block mb-1">
                 Upload File:
               </label>
               <input
                 type="file"
                 onChange={handleFileUpload}
                 disabled={uploading}
-                className="w-full text-xs border rounded px-2 py-1 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 nodrag"
+                className="w-full text-xs border rounded px-2 py-1 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-accent-soft file:text-accent-ink hover:file:bg-accent-soft-hover nodrag"
                 accept=".pdf,.txt,.md,.csv,.json"
                 onMouseDown={(e) => e.stopPropagation()}
               />
               {uploading && (
-                <p className="text-xs text-teal-600 mt-1">Uploading...</p>
+                <p className="text-xs text-accent-ink mt-1">Uploading...</p>
               )}
 
-              <div className="mt-3 pt-3 border-t border-gray-200">
+              <div className="mt-3 pt-3 border-t border-line">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-medium text-gray-700">
+                  <label className="text-xs font-medium text-ink">
                     Or select from uploads:
                   </label>
                   <button
@@ -185,7 +187,7 @@ export const InputNode: React.FC<NodeProps<InputNodeData>> = ({
                       e.stopPropagation();
                       fetchFiles();
                     }}
-                    className="text-teal-600 hover:text-teal-700"
+                    className="text-accent-ink hover:text-accent-ink"
                     title="Refresh file list"
                   >
                     <RefreshCw
@@ -231,16 +233,14 @@ export const InputNode: React.FC<NodeProps<InputNodeData>> = ({
         </div>
       )}
 
-      <div className="text-xs text-gray-600 mt-1">
-        {selectedFile
-          ? `📄 ${selectedFile}`
-          : data.label || "Configure input source"}
+      <div className="text-xs text-ink-muted mt-1">
+        {selectedFile ? `📦 ${selectedFile}` : data.label || "Pick up cargo"}
       </div>
 
       <Handle
         type="source"
         position={Position.Right}
-        className="w-3 h-3 bg-teal-500"
+        className="w-3 h-3 bg-accent"
       />
     </div>
   );
